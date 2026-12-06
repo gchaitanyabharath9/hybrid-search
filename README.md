@@ -1,39 +1,16 @@
-# `ruftyi-hybrid-rag` — Pure-Rust Hybrid BM25 + Vector RRF Search
+# ruftyi-hybrid-rag
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Rust](https://img.shields.io/badge/Rust-1.83%2B-orange.svg)](https://www.rust-lang.org)
-[![Tests](https://img.shields.io/badge/Verified-Strict%20tenant_id%20namespace%20isolation-brightgreen.svg)](#verified-benchmarks)
+> **Status: early-stage placeholder (v0.1.0).** This repository currently contains a minimal skeleton and a single smoke test. It is **not** a usable implementation, and it makes no performance or coverage claims.
 
-Combines lexical BM25 and dense vector cosine similarity via Reciprocal Rank Fusion.
+Hybrid BM25 + vector retrieval with reciprocal rank fusion (early-stage placeholder).
 
-## Architecture
+## What exists today
+- Apache-2.0 license, a skeleton library crate/package and one smoke test.
+- CI that runs the test suite on every push.
 
-```mermaid
-flowchart LR
-  A[Client / Agent] --> B["ruftyi-hybrid-rag (Pure Rust)"]
-  B --> C{Deterministic Policy & Math}
-  C -->|Pass| D[Local Ollama / Target]
-  C -->|Block / Scrub| E[Tamper-Evident Audit Log]
-```
+## What does not exist yet
+- The functionality described above, benchmarks, or any production use.
 
-## Verified Benchmarks
+Earlier versions of this README published benchmark and test-count figures that were not backed by measurements. They have been removed. Fully implemented and measured examples live in [`mcp-guard-cli`](https://github.com/gchaitanyabharath9/mcp-guard-cli), [`decimal-ledger-diff`](https://github.com/gchaitanyabharath9/decimal-ledger-diff) and [`cf-tail-pii-scrubber`](https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber).
 
-| Metric | `ruftyi-hybrid-rag` (Pure Rust) | Python / Node Baseline |
-| :--- | :---: | :---: |
-| **Observed Latency** | **< 3 ms** | ~42 ms |
-| **Memory Footprint** | **~12 MB** | ~480 MB |
-| **Verification Actuals** | **Strict tenant_id namespace isolation** | — |
-
-## 10-Second Quickstart
-
-```bash
-cargo add ruftyi-hybrid-rag
-cargo test
-```
-
-## Ecosystem & Enterprise Upgrade
-- **Hugging Face Models & Parquet Evals:** [huggingface.co/omnigcloud](https://huggingface.co/omnigcloud)
-- **Enterprise Pro (Ed25519 `.lic`, Multi-Tenancy, Harbor Distroless):** [https://omnigcloud.com](https://omnigcloud.com) · Pilot/Enterprise Licensing: `sales@omnigcloud.com`
-
----
-**Author & Creator:** Chaitanya Bharath Gopu (IEEE Senior Member) · [omnigcloud.com](https://omnigcloud.com)
+License: Apache-2.0. © Chaitanya Bharath Gopu.
