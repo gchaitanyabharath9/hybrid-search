@@ -1,0 +1,11 @@
+[package]
+name = "ruftyi-hybrid-rag"
+version = "0.1.0"
+edition = "2021"
+authors = ["Chaitanya Bharath Gopu"]
+license = "Apache-2.0"
+description = "Pure-Rust hybrid BM25 + vector RRF search"
+repository = "https://github.com/gchaitanyabharath9/ruftyi-hybrid-rag"
+homepage = "https://omnigcloud.com"
+keywords = ["rag", "bm25", "vector-search", "rust", "ai"]
+categories = ["algorithms"]
