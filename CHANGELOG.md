@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+uses [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may
+break the API).
+
+## [Unreleased]
+
+### Added
+
+- `HybridIndex::search_with` with `SearchOptions`: `SearchMode::Hybrid`,
+  `Bm25Only` and `VectorOnly`, plus per-field BM25 boosts
+  (`title_boost`, `body_boost`; simplified BM25F).
+- `Document::title`, indexed as a separate field.
+- `HybridIndex::explain(&hit)` returning an `Explanation` of the RRF terms
+  that form the fused score.
+- Snapshots: `to_snapshot` / `write_snapshot` and `from_snapshot` /
+  `read_snapshot`, a versioned line format with per-line FNV-1a checksums,
+  a document count and `SnapshotError` for corrupt, truncated or
+  unsupported files.
+- `HybridIndex::documents()` (sorted by tenant, then id).
+- Deterministic 10,000-case hostile-input tests for the tokenizer, index
+  operations, snapshot reader and `rrf_fuse`.
+- CI on Linux, Windows and macOS, an MSRV job (1.78) and a `cargo doc` job;
+  Dependabot; contributing guide and issue/PR templates.
+
+### Changed
+
+- **Breaking:** `Document` has a new public field `title`, so struct
+  literals must set it (or use `..Default::default()`; `Document` now
+  implements `Default`).
+- Tokenizer: combining marks, Indic virama/nukta signs, variation
+  selectors and ZWJ/ZWNJ no longer split a word; Han ideographs and
+  Hiragana are emitted one character per token. Scores for ASCII-only text
+  are unchanged.
+
+### Fixed
+
+- Decomposed accents (`e` + U+0301) and Devanagari words such as "हिन्दी"
+  were split into several tokens.
+- Chinese and Japanese text without spaces became one token per sentence,
+  so no word inside it could be found.
+
+## [0.2.0] - 2026-12-10
+
+Rewrite. The earlier code was a placeholder; this version is the first
+working implementation.
+
+### Added
+
+- `HybridIndex`: in-memory documents partitioned by tenant, each tenant
+  with its own BM25 statistics and embedding dimension.
+- Okapi BM25 (`k1`, `b` configurable) and brute-force cosine similarity
+  over caller-supplied embeddings.
+- `rrf_fuse`: Reciprocal Rank Fusion with deterministic tie-breaking.
+- Validation of ids, tenants, configuration and embeddings (empty, NaN,
+  infinite, zero vector, dimension mismatch); failed inserts leave the
+  index unchanged.
+- Replacement on duplicate id, removal with statistics restored.
+- 21 tests, including hand-computed BM25 values, tenant isolation checks
+  and property-style tests.
+
