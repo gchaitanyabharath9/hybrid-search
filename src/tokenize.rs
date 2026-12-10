@@ -54,16 +54,18 @@ fn flush(current: &mut String, out: &mut Vec<String>) {
     }
 }
 
-/// Han ideographs and Hiragana: one token per character.
+/// Han ideographs and Hiragana: one token per character. Unassigned code
+/// points inside these ranges are not alphanumeric and stay separators.
 fn is_unigram(c: char) -> bool {
-    matches!(c as u32,
-        0x3005 | 0x3007            // ideographic iteration mark, number zero
-        | 0x3040..=0x309F          // Hiragana
-        | 0x3400..=0x4DBF          // CJK Unified Ideographs Extension A
-        | 0x4E00..=0x9FFF          // CJK Unified Ideographs
-        | 0xF900..=0xFAFF          // CJK Compatibility Ideographs
-        | 0x20000..=0x3134F        // Extensions B to G, compatibility supplement
-    )
+    c.is_alphanumeric()
+        && matches!(c as u32,
+            0x3005 | 0x3007            // ideographic iteration mark, number zero
+            | 0x3040..=0x309F          // Hiragana
+            | 0x3400..=0x4DBF          // CJK Unified Ideographs Extension A
+            | 0x4E00..=0x9FFF          // CJK Unified Ideographs
+            | 0xF900..=0xFAFF          // CJK Compatibility Ideographs
+            | 0x20000..=0x3134F        // Extensions B to G, compatibility supplement
+        )
 }
 
 /// Marks that continue a token instead of separating tokens. Only characters
