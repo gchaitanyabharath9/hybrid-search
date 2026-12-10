@@ -11,10 +11,12 @@ mod error;
 mod explain;
 mod fusion;
 mod index;
+mod snapshot;
 mod tokenize;
 
 pub use error::Error;
 pub use explain::{Contribution, Explanation, Signal};
 pub use fusion::{rrf_fuse, DEFAULT_RRF_K};
 pub use index::{Config, Document, Hit, HybridIndex, SearchMode, SearchOptions};
+pub use snapshot::{SnapshotError, SNAPSHOT_VERSION};
 pub use tokenize::tokenize;
