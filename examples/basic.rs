@@ -33,6 +33,7 @@ fn main() -> Result<(), ruftyi_hybrid_rag::Error> {
         index.insert(Document {
             id: id.into(),
             tenant_id: tenant.into(),
+            title: String::new(),
             text: text.into(),
             embedding: Some(emb.to_vec()),
         })?;
