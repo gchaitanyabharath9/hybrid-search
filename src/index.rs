@@ -221,6 +221,31 @@ impl Tenant {
 /// document length and embedding dimension. Searching one tenant never reads
 /// another tenant's data, so other tenants can neither appear in results nor
 /// change scores.
+///
+/// ```
+/// use ruftyi_hybrid_rag::{Config, Document, HybridIndex};
+///
+/// let mut index = HybridIndex::with_config(Config { k1: 1.5, ..Config::default() })?;
+/// let old = index.insert(Document {
+///     id: "d".into(),
+///     tenant_id: "t".into(),
+///     text: "first version".into(),
+///     ..Default::default()
+/// })?;
+/// assert!(old.is_none());
+/// // Same id in the same tenant: replaced, old version returned.
+/// let old = index.insert(Document {
+///     id: "d".into(),
+///     tenant_id: "t".into(),
+///     text: "second version".into(),
+///     ..Default::default()
+/// })?;
+/// assert_eq!(old.unwrap().text, "first version");
+/// assert_eq!(index.len(), 1);
+/// assert_eq!(index.remove("t", "d").unwrap().text, "second version");
+/// assert!(index.is_empty());
+/// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+/// ```
 #[derive(Default)]
 pub struct HybridIndex {
     config: Config,

@@ -19,6 +19,18 @@ pub const DEFAULT_RRF_K: f64 = 60.0;
 /// ascending (byte order), so ties are broken deterministically.
 ///
 /// Returns [`Error::InvalidConfig`] if `k` is not finite or not positive.
+///
+/// ```
+/// use ruftyi_hybrid_rag::rrf_fuse;
+///
+/// let keyword = ["a", "b", "c"];
+/// let vector = ["c", "a"];
+/// let fused = rrf_fuse(&[&keyword[..], &vector[..]], 60.0)?;
+/// // "a": 1/61 + 1/62, "c": 1/63 + 1/61, "b": 1/62
+/// let order: Vec<&str> = fused.iter().map(|(id, _)| id.as_str()).collect();
+/// assert_eq!(order, ["a", "c", "b"]);
+/// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+/// ```
 pub fn rrf_fuse<S: AsRef<str>>(lists: &[&[S]], k: f64) -> Result<Vec<(String, f64)>, Error> {
     validate_rrf_k(k)?;
     let mut scores: HashMap<&str, f64> = HashMap::new();
