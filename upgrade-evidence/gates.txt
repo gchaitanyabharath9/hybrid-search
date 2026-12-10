@@ -56,3 +56,156 @@ doc-1  rrf=0.032522 bm25_rank=Some(1) bm25=Some(1.5242) vector_rank=Some(2) cosi
 doc-2  rrf=0.032002 bm25_rank=Some(2) bm25=Some(0.459) vector_rank=Some(3) cosine=Some(0.2096)
 doc-3  rrf=0.016393 bm25_rank=None bm25=None vector_rank=Some(1) cosine=Some(0.9902)
 exit=0
+
+# Public-ready gates run 2026-12-10T14:41Z on fd55a52 (branch public-ready/2026-12), rustc 1.97.1 (8bab26f4f 2026-07-14)
+# Base check on main 4fe909e before any change: retrieval.rs 'test result: ok. 21 passed'
+
+$ cargo fmt --check
+exit=0
+
+$ cargo clippy --all-targets -- -D warnings
+    Checking ruftyi-hybrid-rag v0.2.0 (<repo>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.47s
+exit=0
+
+$ cargo test
+   Compiling ruftyi-hybrid-rag v0.2.0 (<repo>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.16s
+     Running unittests src\lib.rs (<target>\debug\deps\ruftyi_hybrid_rag-9c303d23219ec37b.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\hostile_inputs.rs (<target>\debug\deps\hostile_inputs-1696134d4d7ee05c.exe)
+
+running 4 tests
+test hostile_index_operations ... ok
+test hostile_rrf_inputs ... ok
+test hostile_snapshot_inputs ... ok
+test hostile_tokenizer_inputs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests\retrieval.rs (<target>\debug\deps\retrieval-d61e71f535674b27.exe)
+
+running 21 tests
+test bm25_respects_configured_k1_and_b ... ok
+test bm25_known_answer_multi_term_with_tf_and_length ... ok
+test bm25_known_answer_single_term ... ok
+test dimension_mismatch_is_rejected_on_insert_and_query ... ok
+test documents_with_empty_text_count_but_never_match ... ok
+test extreme_but_finite_embeddings_do_not_overflow ... ok
+test duplicate_id_replaces_and_updates_statistics ... ok
+test invalid_config_is_rejected ... ok
+test cosine_ordering_and_scale_invariance ... ok
+test top_k_zero_and_truncation ... ok
+test hybrid_fusion_reports_per_signal_ranks_and_is_order_independent ... ok
+test empty_and_punctuation_only_queries ... ok
+test rrf_known_scores_and_tie_break ... ok
+test remove_restores_statistics ... ok
+test nan_inf_zero_and_empty_embeddings_are_rejected ... ok
+test tenant_isolation_in_both_retrievers ... ok
+test tokenizer_lowercases_and_splits_on_non_alphanumerics ... ok
+test empty_ids_are_rejected ... ok
+test tenant_statistics_do_not_leak_into_other_tenants ... ok
+test property_search_results_sorted_unique_and_bounded ... ok
+test property_rrf_output_sorted_unique_and_complete ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\search_options.rs (<target>\debug\deps\search_options-5e77a4196eb6a75a.exe)
+
+running 10 tests
+test default_options_equal_plain_search ... ok
+test bm25_only_ignores_the_vector_list ... ok
+test explain_reproduces_the_fused_score_exactly ... ok
+test default_boosts_treat_title_like_extra_body_text ... ok
+test explain_respects_configured_rrf_k_and_empty_hits ... ok
+test invalid_boosts_are_rejected ... ok
+test vector_only_ignores_text_and_requires_an_embedding ... ok
+test zero_title_boost_drops_title_only_matches_and_their_statistics ... ok
+test title_boost_known_answer ... ok
+test title_terms_do_not_leak_across_tenants ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\snapshot.rs (<target>\debug\deps\snapshot-4936828c3c432661.exe)
+
+running 9 tests
+test empty_index_round_trips ... ok
+test invalid_utf8_and_reader_errors ... ok
+test header_and_record_errors ... ok
+test flipped_byte_is_a_checksum_mismatch_on_that_line ... ok
+test tenant_isolation_holds_after_load ... ok
+test crlf_line_endings_are_accepted ... ok
+test round_trip_preserves_documents_config_bytes_and_scores ... ok
+test truncation_dropped_lines_and_trailing_data_are_detected ... ok
+test write_and_read_through_io_including_a_file ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\tokenize_unicode.rs (<target>\debug\deps\tokenize_unicode-6da137f270f9f35f.exe)
+
+running 9 tests
+test decomposed_accents_do_not_split_tokens ... ok
+test han_and_hiragana_are_unigrams ... ok
+test accented_and_indic_queries_match ... ok
+test no_unicode_normalisation_is_applied ... ok
+test indic_virama_keeps_words_whole ... ok
+test unassigned_code_points_in_cjk_ranges_are_separators ... ok
+test zero_width_joiners_inside_words_are_kept_and_trailing_ones_dropped ... ok
+test precomposed_accents_stay_in_one_lowercase_token ... ok
+test cjk_queries_match_inside_unspaced_text ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ruftyi_hybrid_rag
+
+running 8 tests
+test src\index.rs - index::HybridIndex::search (line 397) ... ok
+test src\lib.rs - (line 16) ... ok
+test src\index.rs - index::HybridIndex (line 225) ... ok
+test src\index.rs - index::HybridIndex::search_with (line 451) ... ok
+test src\index.rs - index::HybridIndex::explain (line 551) ... ok
+test src\fusion.rs - fusion::rrf_fuse (line 23) ... ok
+test src\tokenize.rs - tokenize::tokenize (line 22) ... ok
+test src\snapshot.rs - snapshot::HybridIndex::to_snapshot (line 100) ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+exit=0
+
+$ cargo run --example basic
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `<target>\debug\examples\basic.exe`
+doc-1  rrf=0.032522 bm25_rank=Some(1) bm25=Some(1.5242) vector_rank=Some(2) cosine=Some(0.9722)
+doc-2  rrf=0.032002 bm25_rank=Some(2) bm25=Some(0.459) vector_rank=Some(3) cosine=Some(0.2096)
+doc-3  rrf=0.016393 bm25_rank=None bm25=None vector_rank=Some(1) cosine=Some(0.9902)
+doc-1: 0.032522 = 1/(60 + 1) [bm25 1.5242] + 1/(60 + 2) [vector 0.9722]
+exit=0
+
+$ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+ Documenting ruftyi-hybrid-rag v0.2.0 (<repo>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.20s
+   Generated <target>\doc\ruftyi_hybrid_rag\index.html
+exit=0
+
+$ cargo +1.78-x86_64-pc-windows-gnu test   (MSRV, separate target dir)
+     Running unittests src\lib.rs (<target-msrv>\debug\deps\ruftyi_hybrid_rag-315643dca997ccb8.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\hostile_inputs.rs (<target-msrv>\debug\deps\hostile_inputs-2b588ce08ac7fc72.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests\retrieval.rs (<target-msrv>\debug\deps\retrieval-6be79116831d6644.exe)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests\search_options.rs (<target-msrv>\debug\deps\search_options-e4ba5b18f3eec0ed.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\snapshot.rs (<target-msrv>\debug\deps\snapshot-04dc9aae142abaf4.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\tokenize_unicode.rs (<target-msrv>\debug\deps\tokenize_unicode-a99c8bb107d33c5b.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests ruftyi-hybrid-rag
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.90s
+exit=0
+
+NOT RUN locally: CI windows-latest/macos-latest/ubuntu-latest matrix and the GitHub MSRV/doc jobs (run on GitHub after push). Local MSRV run above uses the windows-gnu 1.78 toolchain.

@@ -1,17 +1,23 @@
 use std::collections::{BTreeSet, HashMap};
 
+use crate::explain::{Contribution, Explanation, Signal};
 use crate::fusion::{by_score_then_id, rrf_fuse, validate_rrf_k, DEFAULT_RRF_K};
 use crate::tokenize::tokenize;
 use crate::Error;
 
 /// A document to index.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Document {
     /// Identifier, unique within its tenant.
     pub id: String,
     /// Tenant the document belongs to.
     pub tenant_id: String,
-    /// Text indexed for BM25.
+    /// Optional title, indexed for BM25 as a separate field so it can be
+    /// weighted with [`SearchOptions::title_boost`]. Use an empty string for
+    /// no title.
+    pub title: String,
+    /// Body text, indexed for BM25 (weighted with
+    /// [`SearchOptions::body_boost`]).
     pub text: String,
     /// Optional embedding for vector search. Must be non-empty, finite and
     /// not all zeros, and must match the tenant's dimension (see
@@ -52,6 +58,64 @@ impl Config {
     }
 }
 
+/// Which ranked lists a search builds and fuses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SearchMode {
+    /// BM25 and, when a query embedding is given, vector search, fused with
+    /// RRF. This is what [`HybridIndex::search`] does.
+    #[default]
+    Hybrid,
+    /// BM25 only. A query embedding, if given, is still validated but not
+    /// used for ranking.
+    Bm25Only,
+    /// Vector search only. A query embedding is required; the query text is
+    /// ignored.
+    VectorOnly,
+}
+
+/// Per-query options for [`HybridIndex::search_with`].
+///
+/// The boosts weight the two text fields in the BM25 score: a field's term
+/// frequency and length are multiplied by its boost before BM25 saturation
+/// and length normalisation (the simplified BM25F scheme with one shared
+/// `b`). With the default boosts of `1.0` and documents without titles the
+/// score is exactly the plain BM25 score of the body.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SearchOptions {
+    /// Which lists to build. Default [`SearchMode::Hybrid`].
+    pub mode: SearchMode,
+    /// Weight of [`Document::title`]. Finite and `>= 0`. Default `1.0`.
+    pub title_boost: f64,
+    /// Weight of [`Document::text`]. Finite and `>= 0`. Default `1.0`.
+    /// At least one of the two boosts must be greater than zero.
+    pub body_boost: f64,
+}
+
+impl Default for SearchOptions {
+    fn default() -> Self {
+        SearchOptions {
+            mode: SearchMode::Hybrid,
+            title_boost: 1.0,
+            body_boost: 1.0,
+        }
+    }
+}
+
+impl SearchOptions {
+    fn validate(&self) -> Result<(), Error> {
+        let ok = |x: f64| x.is_finite() && x >= 0.0;
+        if !ok(self.title_boost) || !ok(self.body_boost) {
+            return Err(Error::InvalidConfig("field boosts must be finite and >= 0"));
+        }
+        if self.title_boost == 0.0 && self.body_boost == 0.0 {
+            return Err(Error::InvalidConfig(
+                "at least one field boost must be greater than zero",
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// One fused search result.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Hit {
@@ -72,8 +136,10 @@ pub struct Hit {
 
 struct StoredDoc {
     doc: Document,
-    term_freqs: HashMap<String, u32>,
-    len: usize,
+    /// Term frequency per term as `(in title, in body)`.
+    term_freqs: HashMap<String, (u32, u32)>,
+    title_len: usize,
+    body_len: usize,
     /// Unit-length copy of the embedding, in f64.
     unit: Option<Vec<f64>>,
 }
@@ -81,18 +147,44 @@ struct StoredDoc {
 #[derive(Default)]
 struct Tenant {
     docs: HashMap<String, StoredDoc>,
-    doc_freq: HashMap<String, usize>,
-    total_len: usize,
+    /// Number of documents containing the term in any field.
+    df_any: HashMap<String, usize>,
+    /// Number of documents containing the term in the title.
+    df_title: HashMap<String, usize>,
+    /// Number of documents containing the term in the body.
+    df_body: HashMap<String, usize>,
+    total_title_len: usize,
+    total_body_len: usize,
     dim: Option<usize>,
     embedded: usize,
 }
 
+fn df_inc(map: &mut HashMap<String, usize>, term: &str) {
+    *map.entry(term.to_owned()).or_insert(0) += 1;
+}
+
+fn df_dec(map: &mut HashMap<String, usize>, term: &str) {
+    if let Some(n) = map.get_mut(term) {
+        *n -= 1;
+        if *n == 0 {
+            map.remove(term);
+        }
+    }
+}
+
 impl Tenant {
     fn add(&mut self, stored: StoredDoc) {
-        for term in stored.term_freqs.keys() {
-            *self.doc_freq.entry(term.clone()).or_insert(0) += 1;
+        for (term, &(tt, bt)) in &stored.term_freqs {
+            df_inc(&mut self.df_any, term);
+            if tt > 0 {
+                df_inc(&mut self.df_title, term);
+            }
+            if bt > 0 {
+                df_inc(&mut self.df_body, term);
+            }
         }
-        self.total_len += stored.len;
+        self.total_title_len += stored.title_len;
+        self.total_body_len += stored.body_len;
         if let Some(unit) = &stored.unit {
             self.dim = Some(unit.len());
             self.embedded += 1;
@@ -102,15 +194,17 @@ impl Tenant {
 
     fn remove(&mut self, id: &str) -> Option<Document> {
         let stored = self.docs.remove(id)?;
-        for term in stored.term_freqs.keys() {
-            if let Some(n) = self.doc_freq.get_mut(term) {
-                *n -= 1;
-                if *n == 0 {
-                    self.doc_freq.remove(term);
-                }
+        for (term, &(tt, bt)) in &stored.term_freqs {
+            df_dec(&mut self.df_any, term);
+            if tt > 0 {
+                df_dec(&mut self.df_title, term);
+            }
+            if bt > 0 {
+                df_dec(&mut self.df_body, term);
             }
         }
-        self.total_len -= stored.len;
+        self.total_title_len -= stored.title_len;
+        self.total_body_len -= stored.body_len;
         if stored.unit.is_some() {
             self.embedded -= 1;
             if self.embedded == 0 {
@@ -127,6 +221,31 @@ impl Tenant {
 /// document length and embedding dimension. Searching one tenant never reads
 /// another tenant's data, so other tenants can neither appear in results nor
 /// change scores.
+///
+/// ```
+/// use ruftyi_hybrid_rag::{Config, Document, HybridIndex};
+///
+/// let mut index = HybridIndex::with_config(Config { k1: 1.5, ..Config::default() })?;
+/// let old = index.insert(Document {
+///     id: "d".into(),
+///     tenant_id: "t".into(),
+///     text: "first version".into(),
+///     ..Default::default()
+/// })?;
+/// assert!(old.is_none());
+/// // Same id in the same tenant: replaced, old version returned.
+/// let old = index.insert(Document {
+///     id: "d".into(),
+///     tenant_id: "t".into(),
+///     text: "second version".into(),
+///     ..Default::default()
+/// })?;
+/// assert_eq!(old.unwrap().text, "first version");
+/// assert_eq!(index.len(), 1);
+/// assert_eq!(index.remove("t", "d").unwrap().text, "second version");
+/// assert!(index.is_empty());
+/// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+/// ```
 #[derive(Default)]
 pub struct HybridIndex {
     config: Config,
@@ -182,13 +301,18 @@ impl HybridIndex {
             }
         };
 
-        let tokens = tokenize(&doc.text);
-        let mut term_freqs: HashMap<String, u32> = HashMap::new();
-        for t in &tokens {
-            *term_freqs.entry(t.clone()).or_insert(0) += 1;
+        let title_tokens = tokenize(&doc.title);
+        let body_tokens = tokenize(&doc.text);
+        let mut term_freqs: HashMap<String, (u32, u32)> = HashMap::new();
+        for t in &title_tokens {
+            term_freqs.entry(t.clone()).or_insert((0, 0)).0 += 1;
+        }
+        for t in &body_tokens {
+            term_freqs.entry(t.clone()).or_insert((0, 0)).1 += 1;
         }
         let stored = StoredDoc {
-            len: tokens.len(),
+            title_len: title_tokens.len(),
+            body_len: body_tokens.len(),
             term_freqs,
             unit,
             doc,
@@ -242,6 +366,18 @@ impl HybridIndex {
         self.tenants.get(tenant_id).and_then(|t| t.dim)
     }
 
+    /// Every stored document, ordered by tenant id and then document id
+    /// (byte order).
+    pub fn documents(&self) -> Vec<&Document> {
+        let mut docs: Vec<&Document> = self
+            .tenants
+            .values()
+            .flat_map(|t| t.docs.values().map(|s| &s.doc))
+            .collect();
+        docs.sort_by(|a, b| (&a.tenant_id, &a.id).cmp(&(&b.tenant_id, &b.id)));
+        docs
+    }
+
     /// Hybrid search within one tenant.
     ///
     /// Runs BM25 over `query_text` and, if `query_embedding` is given, cosine
@@ -254,6 +390,37 @@ impl HybridIndex {
     /// finite, non-zero, matching the tenant's dimension when one is set);
     /// validation happens before the `top_k == 0` and unknown-tenant
     /// shortcuts, both of which return an empty list.
+    ///
+    /// Equivalent to [`HybridIndex::search_with`] with
+    /// [`SearchOptions::default`].
+    ///
+    /// ```
+    /// use ruftyi_hybrid_rag::{Document, HybridIndex};
+    ///
+    /// let mut index = HybridIndex::new();
+    /// index.insert(Document {
+    ///     id: "a".into(),
+    ///     tenant_id: "acme".into(),
+    ///     text: "rust borrow checker".into(),
+    ///     embedding: Some(vec![1.0, 0.0]),
+    ///     ..Default::default()
+    /// })?;
+    /// index.insert(Document {
+    ///     id: "b".into(),
+    ///     tenant_id: "acme".into(),
+    ///     text: "garbage collection".into(),
+    ///     embedding: Some(vec![0.0, 1.0]),
+    ///     ..Default::default()
+    /// })?;
+    ///
+    /// let hits = index.search("acme", "borrow", Some(&[0.9, 0.1]), 10)?;
+    /// assert_eq!(hits[0].id, "a"); // first in both lists
+    /// assert_eq!(hits[0].bm25_rank, Some(1));
+    /// assert_eq!(hits[0].vector_rank, Some(1));
+    /// assert_eq!(hits[1].id, "b"); // vector list only
+    /// assert_eq!(hits[1].bm25_rank, None);
+    /// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+    /// ```
     pub fn search(
         &self,
         tenant_id: &str,
@@ -261,6 +428,59 @@ impl HybridIndex {
         query_embedding: Option<&[f32]>,
         top_k: usize,
     ) -> Result<Vec<Hit>, Error> {
+        self.search_with(
+            tenant_id,
+            query_text,
+            query_embedding,
+            top_k,
+            &SearchOptions::default(),
+        )
+    }
+
+    /// Search within one tenant with explicit [`SearchOptions`]: choose
+    /// hybrid, BM25-only or vector-only ranking and weight the title and body
+    /// fields.
+    ///
+    /// The returned score is always the RRF score of the lists that were
+    /// used, so in a single-list mode a hit at rank `r` scores
+    /// `1 / (rrf_k + r)`. Validation is the same as for
+    /// [`HybridIndex::search`], plus: boosts must be finite, `>= 0` and not
+    /// both zero, and [`SearchMode::VectorOnly`] requires a query embedding
+    /// ([`Error::InvalidConfig`] otherwise).
+    ///
+    /// ```
+    /// use ruftyi_hybrid_rag::{Document, HybridIndex, SearchMode, SearchOptions};
+    ///
+    /// let mut index = HybridIndex::new();
+    /// for (id, title, text) in [
+    ///     ("t", "rust", "a book about programming"),
+    ///     ("b", "programming", "notes on rust and more rust"),
+    /// ] {
+    ///     index.insert(Document {
+    ///         id: id.into(),
+    ///         tenant_id: "acme".into(),
+    ///         title: title.into(),
+    ///         text: text.into(),
+    ///         embedding: None,
+    ///     })?;
+    /// }
+    /// // Plain BM25: the body with "rust" twice wins.
+    /// let opts = SearchOptions { mode: SearchMode::Bm25Only, ..Default::default() };
+    /// assert_eq!(index.search_with("acme", "rust", None, 10, &opts)?[0].id, "b");
+    /// // Weight titles five times as much as bodies: the title match wins.
+    /// let opts = SearchOptions { title_boost: 5.0, ..opts };
+    /// assert_eq!(index.search_with("acme", "rust", None, 10, &opts)?[0].id, "t");
+    /// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+    /// ```
+    pub fn search_with(
+        &self,
+        tenant_id: &str,
+        query_text: &str,
+        query_embedding: Option<&[f32]>,
+        top_k: usize,
+        options: &SearchOptions,
+    ) -> Result<Vec<Hit>, Error> {
+        options.validate()?;
         let tenant = self.tenants.get(tenant_id);
         let query_unit = match query_embedding {
             None => None,
@@ -270,15 +490,23 @@ impl HybridIndex {
                 Some(unit)
             }
         };
+        if options.mode == SearchMode::VectorOnly && query_unit.is_none() {
+            return Err(Error::InvalidConfig(
+                "vector-only search requires a query embedding",
+            ));
+        }
         let tenant = match tenant {
             Some(t) if top_k > 0 => t,
             _ => return Ok(Vec::new()),
         };
 
-        let bm25 = self.bm25_ranking(tenant, query_text);
-        let vector = match &query_unit {
-            Some(q) => vector_ranking(tenant, q),
-            None => Vec::new(),
+        let bm25 = match options.mode {
+            SearchMode::VectorOnly => Vec::new(),
+            _ => self.bm25_ranking(tenant, query_text, options),
+        };
+        let vector = match (&query_unit, options.mode) {
+            (Some(q), SearchMode::Hybrid | SearchMode::VectorOnly) => vector_ranking(tenant, q),
+            _ => Vec::new(),
         };
 
         let bm25_ids: Vec<&str> = bm25.iter().map(|(id, _)| *id).collect();
@@ -313,41 +541,111 @@ impl HybridIndex {
             .collect())
     }
 
+    /// Explains how a hit's fused score was formed: one RRF term per ranked
+    /// list the document appeared in, using this index's `rrf_k`.
+    ///
+    /// The explanation is computed from the hit's own `bm25_rank` and
+    /// `vector_rank`, summed in the same order as the search does, so for a
+    /// hit returned by this index `explain(hit).score == hit.score` exactly.
+    ///
+    /// ```
+    /// use ruftyi_hybrid_rag::{Document, HybridIndex};
+    ///
+    /// let mut index = HybridIndex::new();
+    /// index.insert(Document {
+    ///     id: "a".into(),
+    ///     tenant_id: "acme".into(),
+    ///     text: "rust".into(),
+    ///     embedding: Some(vec![1.0, 0.0]),
+    ///     ..Default::default()
+    /// })?;
+    /// let hit = &index.search("acme", "rust", Some(&[1.0, 0.0]), 1)?[0];
+    /// let why = index.explain(hit);
+    /// assert_eq!(why.score, hit.score);
+    /// assert_eq!(why.contributions.len(), 2);
+    /// println!("{why}"); // a: 0.032787 = 1/(60 + 1) [bm25 ...] + 1/(60 + 1) [vector ...]
+    /// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+    /// ```
+    pub fn explain(&self, hit: &Hit) -> Explanation {
+        let k = self.config.rrf_k;
+        let mut contributions = Vec::new();
+        if let Some(rank) = hit.bm25_rank {
+            contributions.push(Contribution {
+                signal: Signal::Bm25,
+                rank,
+                raw_score: hit.bm25_score,
+                rrf_term: 1.0 / (k + rank as f64),
+            });
+        }
+        if let Some(rank) = hit.vector_rank {
+            contributions.push(Contribution {
+                signal: Signal::Vector,
+                rank,
+                raw_score: hit.cosine,
+                rrf_term: 1.0 / (k + rank as f64),
+            });
+        }
+        let mut score = 0.0;
+        for c in &contributions {
+            score += c.rrf_term;
+        }
+        Explanation {
+            id: hit.id.clone(),
+            rrf_k: k,
+            contributions,
+            score,
+        }
+    }
+
     /// BM25 scores for every document of the tenant that contains at least
-    /// one query term, best first. Query terms are de-duplicated.
-    fn bm25_ranking<'a>(&self, tenant: &'a Tenant, query_text: &str) -> Vec<(&'a str, f64)> {
+    /// one query term in a field with a non-zero boost, best first. Query
+    /// terms are de-duplicated.
+    fn bm25_ranking<'a>(
+        &self,
+        tenant: &'a Tenant,
+        query_text: &str,
+        options: &SearchOptions,
+    ) -> Vec<(&'a str, f64)> {
+        let (tb, bb) = (options.title_boost, options.body_boost);
         let terms: BTreeSet<String> = tokenize(query_text).into_iter().collect();
         let n_docs = tenant.docs.len();
-        if terms.is_empty() || n_docs == 0 || tenant.total_len == 0 {
+        let total_len = tb * tenant.total_title_len as f64 + bb * tenant.total_body_len as f64;
+        if terms.is_empty() || n_docs == 0 || total_len == 0.0 {
             return Vec::new();
         }
+        // Document frequency over the fields that count for this query.
+        let doc_freq = if tb == 0.0 {
+            &tenant.df_body
+        } else if bb == 0.0 {
+            &tenant.df_title
+        } else {
+            &tenant.df_any
+        };
         // (term, idf) pairs for terms that occur in this tenant, in sorted
         // order so the floating-point sum is reproducible.
         let weighted: Vec<(&str, f64)> = terms
             .iter()
-            .filter_map(|t| {
-                tenant
-                    .doc_freq
-                    .get(t)
-                    .map(|&df| (t.as_str(), idf(n_docs, df)))
-            })
+            .filter_map(|t| doc_freq.get(t).map(|&df| (t.as_str(), idf(n_docs, df))))
             .collect();
         if weighted.is_empty() {
             return Vec::new();
         }
-        let avgdl = tenant.total_len as f64 / n_docs as f64;
+        let avgdl = total_len / n_docs as f64;
         let Config { k1, b, .. } = self.config;
 
         let mut out: Vec<(&'a str, f64)> = Vec::new();
         for stored in tenant.docs.values() {
-            let norm = k1 * (1.0 - b + b * stored.len as f64 / avgdl);
+            let dl = tb * stored.title_len as f64 + bb * stored.body_len as f64;
+            let norm = k1 * (1.0 - b + b * dl / avgdl);
             let mut score = 0.0;
             let mut matched = false;
             for (term, w) in &weighted {
-                if let Some(&tf) = stored.term_freqs.get(*term) {
-                    let tf = f64::from(tf);
-                    score += w * tf * (k1 + 1.0) / (tf + norm);
-                    matched = true;
+                if let Some(&(tt, bt)) = stored.term_freqs.get(*term) {
+                    let tf = tb * f64::from(tt) + bb * f64::from(bt);
+                    if tf > 0.0 {
+                        score += w * tf * (k1 + 1.0) / (tf + norm);
+                        matched = true;
+                    }
                 }
             }
             if matched {

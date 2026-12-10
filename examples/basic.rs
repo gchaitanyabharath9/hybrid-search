@@ -33,6 +33,7 @@ fn main() -> Result<(), ruftyi_hybrid_rag::Error> {
         index.insert(Document {
             id: id.into(),
             tenant_id: tenant.into(),
+            title: String::new(),
             text: text.into(),
             embedding: Some(emb.to_vec()),
         })?;
@@ -52,5 +53,7 @@ fn main() -> Result<(), ruftyi_hybrid_rag::Error> {
             h.cosine.map(|c| (c * 1e4).round() / 1e4),
         );
     }
+    // How the top hit's fused score was formed.
+    println!("{}", index.explain(&hits[0]));
     Ok(())
 }

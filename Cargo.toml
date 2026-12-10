@@ -2,9 +2,14 @@
 name = "ruftyi-hybrid-rag"
 version = "0.2.0"
 edition = "2021"
+rust-version = "1.78"
 authors = ["Chaitanya Bharath Gopu"]
 license = "Apache-2.0"
 description = "In-memory hybrid retrieval in pure Rust: per-tenant BM25 and cosine vector search fused with Reciprocal Rank Fusion."
 repository = "https://github.com/gchaitanyabharath9/ruftyi-hybrid-rag"
-keywords = ["rag", "bm25", "vector-search", "rust", "ai"]
-categories = ["algorithms"]
+homepage = "https://github.com/gchaitanyabharath9/ruftyi-hybrid-rag"
+documentation = "https://docs.rs/ruftyi-hybrid-rag"
+readme = "README.md"
+keywords = ["rag", "bm25", "vector-search", "retrieval", "search"]
+categories = ["algorithms", "text-processing"]
+exclude = ["upgrade-evidence/*"]

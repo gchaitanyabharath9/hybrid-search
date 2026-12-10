@@ -6,6 +6,7 @@ fn doc(tenant: &str, id: &str, text: &str, emb: Option<Vec<f32>>) -> Document {
     Document {
         id: id.to_owned(),
         tenant_id: tenant.to_owned(),
+        title: String::new(),
         text: text.to_owned(),
         embedding: emb,
     }
