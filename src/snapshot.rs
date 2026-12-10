@@ -5,7 +5,7 @@
 //! records are, in order:
 //!
 //! ```text
-//! ruftyi-hybrid-rag snapshot\t1
+//! hybrid-search snapshot\t1
 //! config\t<k1>\t<b>\t<rrf_k>              (f64 bit patterns, 16 hex digits)
 //! doc\t<tenant>\t<id>\t<title>\t<text>\t<embedding>   (zero or more)
 //! end\t<number of doc records>
@@ -27,7 +27,7 @@ use crate::{Config, Document, Error, HybridIndex};
 /// reads.
 pub const SNAPSHOT_VERSION: u32 = 1;
 
-const MAGIC: &str = "ruftyi-hybrid-rag snapshot";
+const MAGIC: &str = "hybrid-search snapshot";
 
 /// Errors from reading a snapshot.
 #[derive(Debug)]
@@ -98,7 +98,7 @@ impl HybridIndex {
     /// format described in the crate README.
     ///
     /// ```
-    /// use ruftyi_hybrid_rag::{Document, HybridIndex};
+    /// use hybrid_search::{Document, HybridIndex};
     ///
     /// let mut index = HybridIndex::new();
     /// index.insert(Document {
@@ -199,7 +199,7 @@ impl HybridIndex {
         let (n, header) = records.next().ok_or_else(|| corrupt(0, "empty input"))??;
         let mut f = header.split('\t');
         if f.next() != Some(MAGIC) {
-            return Err(corrupt(n, "not a ruftyi-hybrid-rag snapshot"));
+            return Err(corrupt(n, "not a hybrid-search snapshot"));
         }
         let version = f.next().unwrap_or("");
         if f.next().is_some() {

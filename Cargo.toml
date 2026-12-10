@@ -1,15 +1,15 @@
 [package]
-name = "ruftyi-hybrid-rag"
-version = "0.2.0"
+name = "hybrid-search"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.78"
 authors = ["Chaitanya Bharath Gopu"]
 license = "Apache-2.0"
-description = "In-memory hybrid retrieval in pure Rust: per-tenant BM25 and cosine vector search fused with Reciprocal Rank Fusion."
-repository = "https://github.com/gchaitanyabharath9/ruftyi-hybrid-rag"
-homepage = "https://github.com/gchaitanyabharath9/ruftyi-hybrid-rag"
-documentation = "https://docs.rs/ruftyi-hybrid-rag"
+description = "Hybrid search in pure Rust: BM25 keyword search and cosine vector search fused with Reciprocal Rank Fusion (RRF), in memory and per tenant."
+repository = "https://github.com/gchaitanyabharath9/hybrid-search"
+homepage = "https://github.com/gchaitanyabharath9/hybrid-search"
+documentation = "https://docs.rs/hybrid-search"
 readme = "README.md"
-keywords = ["rag", "bm25", "vector-search", "retrieval", "search"]
+keywords = ["hybrid-search", "bm25", "vector-search", "rag", "rrf"]
 categories = ["algorithms", "text-processing"]
 exclude = ["upgrade-evidence/*"]

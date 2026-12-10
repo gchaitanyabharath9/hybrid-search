@@ -223,7 +223,7 @@ impl Tenant {
 /// change scores.
 ///
 /// ```
-/// use ruftyi_hybrid_rag::{Config, Document, HybridIndex};
+/// use hybrid_search::{Config, Document, HybridIndex};
 ///
 /// let mut index = HybridIndex::with_config(Config { k1: 1.5, ..Config::default() })?;
 /// let old = index.insert(Document {
@@ -244,7 +244,7 @@ impl Tenant {
 /// assert_eq!(index.len(), 1);
 /// assert_eq!(index.remove("t", "d").unwrap().text, "second version");
 /// assert!(index.is_empty());
-/// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+/// # Ok::<(), hybrid_search::Error>(())
 /// ```
 #[derive(Default)]
 pub struct HybridIndex {
@@ -395,7 +395,7 @@ impl HybridIndex {
     /// [`SearchOptions::default`].
     ///
     /// ```
-    /// use ruftyi_hybrid_rag::{Document, HybridIndex};
+    /// use hybrid_search::{Document, HybridIndex};
     ///
     /// let mut index = HybridIndex::new();
     /// index.insert(Document {
@@ -419,7 +419,7 @@ impl HybridIndex {
     /// assert_eq!(hits[0].vector_rank, Some(1));
     /// assert_eq!(hits[1].id, "b"); // vector list only
     /// assert_eq!(hits[1].bm25_rank, None);
-    /// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+    /// # Ok::<(), hybrid_search::Error>(())
     /// ```
     pub fn search(
         &self,
@@ -449,7 +449,7 @@ impl HybridIndex {
     /// ([`Error::InvalidConfig`] otherwise).
     ///
     /// ```
-    /// use ruftyi_hybrid_rag::{Document, HybridIndex, SearchMode, SearchOptions};
+    /// use hybrid_search::{Document, HybridIndex, SearchMode, SearchOptions};
     ///
     /// let mut index = HybridIndex::new();
     /// for (id, title, text) in [
@@ -470,7 +470,7 @@ impl HybridIndex {
     /// // Weight titles five times as much as bodies: the title match wins.
     /// let opts = SearchOptions { title_boost: 5.0, ..opts };
     /// assert_eq!(index.search_with("acme", "rust", None, 10, &opts)?[0].id, "t");
-    /// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+    /// # Ok::<(), hybrid_search::Error>(())
     /// ```
     pub fn search_with(
         &self,
@@ -549,7 +549,7 @@ impl HybridIndex {
     /// hit returned by this index `explain(hit).score == hit.score` exactly.
     ///
     /// ```
-    /// use ruftyi_hybrid_rag::{Document, HybridIndex};
+    /// use hybrid_search::{Document, HybridIndex};
     ///
     /// let mut index = HybridIndex::new();
     /// index.insert(Document {
@@ -564,7 +564,7 @@ impl HybridIndex {
     /// assert_eq!(why.score, hit.score);
     /// assert_eq!(why.contributions.len(), 2);
     /// println!("{why}"); // a: 0.032787 = 1/(60 + 1) [bm25 ...] + 1/(60 + 1) [vector ...]
-    /// # Ok::<(), ruftyi_hybrid_rag::Error>(())
+    /// # Ok::<(), hybrid_search::Error>(())
     /// ```
     pub fn explain(&self, hit: &Hit) -> Explanation {
         let k = self.config.rrf_k;

@@ -1,4 +1,4 @@
-use ruftyi_hybrid_rag::{Document, Error, Hit, HybridIndex, SearchMode, SearchOptions, Signal};
+use hybrid_search::{Document, Error, Hit, HybridIndex, SearchMode, SearchOptions, Signal};
 
 fn doc(tenant: &str, id: &str, title: &str, text: &str, emb: Option<Vec<f32>>) -> Document {
     Document {
@@ -238,7 +238,7 @@ fn explain_reproduces_the_fused_score_exactly() {
 
 #[test]
 fn explain_respects_configured_rrf_k_and_empty_hits() {
-    let cfg = ruftyi_hybrid_rag::Config {
+    let cfg = hybrid_search::Config {
         rrf_k: 10.0,
         ..Default::default()
     };

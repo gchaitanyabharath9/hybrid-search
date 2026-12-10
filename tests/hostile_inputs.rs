@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 
-use ruftyi_hybrid_rag::{rrf_fuse, tokenize, Document, HybridIndex, SearchMode, SearchOptions};
+use hybrid_search::{rrf_fuse, tokenize, Document, HybridIndex, SearchMode, SearchOptions};
 
 const CASES: usize = 10_000;
 
