@@ -1,2 +1,18 @@
-pub fn rrf_score(rank: usize) -> f64 { 1.0 / (60.0 + rank as f64) }
-#[cfg(test)] mod tests { use super::*; #[test] fn t() { assert!(rrf_score(1) > rrf_score(2)); } }
+//! In-memory hybrid retrieval: per-tenant Okapi BM25 plus cosine-similarity
+//! vector search over caller-supplied embeddings, fused with Reciprocal Rank
+//! Fusion (RRF).
+//!
+//! See [`HybridIndex`] for the main entry point and [`rrf_fuse`] for the
+//! stand-alone fusion function.
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
+mod error;
+mod fusion;
+mod index;
+mod tokenize;
+
+pub use error::Error;
+pub use fusion::{rrf_fuse, DEFAULT_RRF_K};
+pub use index::{Config, Document, Hit, HybridIndex};
+pub use tokenize::tokenize;
