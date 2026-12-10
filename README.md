@@ -3,6 +3,10 @@
 In-memory hybrid retrieval in pure Rust: per-tenant BM25 and cosine vector search fused with Reciprocal Rank Fusion.
 
 [![ci](https://github.com/gchaitanyabharath9/hybrid-search/actions/workflows/ci.yml/badge.svg)](https://github.com/gchaitanyabharath9/hybrid-search/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/hybrid-search.svg)](https://crates.io/crates/hybrid-search)
+[![docs.rs](https://docs.rs/hybrid-search/badge.svg)](https://docs.rs/hybrid-search)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gchaitanyabharath9/hybrid-search/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gchaitanyabharath9/hybrid-search)
 
 Standard library only, `#![forbid(unsafe_code)]`, Rust 1.78 or newer.
 

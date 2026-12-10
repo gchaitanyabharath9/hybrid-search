@@ -1,0 +1,23 @@
+[package]
+name = "hybrid-search-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+hybrid-search = { path = ".." }
+
+# Not part of the parent package or its workspace.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "snapshot"
+path = "fuzz_targets/snapshot.rs"
+test = false
+doc = false
+bench = false
