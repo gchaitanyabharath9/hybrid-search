@@ -4,6 +4,7 @@ fn doc(id: &str, text: &str) -> Document {
     Document {
         id: id.to_owned(),
         tenant_id: "t".to_owned(),
+        title: String::new(),
         text: text.to_owned(),
         embedding: None,
     }
