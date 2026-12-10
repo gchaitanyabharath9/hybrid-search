@@ -108,3 +108,13 @@ fn accented_and_indic_queries_match() {
     // No folding: the plain ASCII spelling does not match.
     assert!(hit_ids(&idx, "creme").is_empty());
 }
+
+#[test]
+fn unassigned_code_points_in_cjk_ranges_are_separators() {
+    // Found by tests/hostile_inputs.rs: U+2F3A9 lies inside the range
+    // scanned for Han unigrams but is unassigned (not alphanumeric).
+    assert!(tokenize("\u{2F3A9}").is_empty());
+    assert_eq!(tokenize("a\u{2F3A9}b"), ["a", "b"]);
+    // Assigned ideographs from the supplementary planes still work.
+    assert_eq!(tokenize("\u{20000}"), ["\u{20000}"]);
+}
