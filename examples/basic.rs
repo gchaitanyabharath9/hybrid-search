@@ -53,5 +53,7 @@ fn main() -> Result<(), ruftyi_hybrid_rag::Error> {
             h.cosine.map(|c| (c * 1e4).round() / 1e4),
         );
     }
+    // How the top hit's fused score was formed.
+    println!("{}", index.explain(&hits[0]));
     Ok(())
 }
