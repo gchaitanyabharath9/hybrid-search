@@ -125,4 +125,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `cargo fmt --check`, `cargo cl
 
 ## Licence
 
-Apache-2.0 (see `LICENSE-APACHE`). © Chaitanya Bharath Gopu.
+Apache-2.0 (see `LICENSE`). © Chaitanya Bharath Gopu.
