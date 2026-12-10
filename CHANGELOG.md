@@ -7,6 +7,8 @@ break the API).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 
 - `HybridIndex::search_with` with `SearchOptions`: `SearchMode::Hybrid`,
