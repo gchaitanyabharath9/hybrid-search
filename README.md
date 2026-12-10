@@ -8,11 +8,11 @@ Standard library only, `#![forbid(unsafe_code)]`, Rust 1.78 or newer.
 
 ## Install
 
-The crate is not on crates.io yet. Depend on it from git:
+Add it from crates.io:
 
 ```toml
 [dependencies]
-hybrid-search = { git = "https://github.com/gchaitanyabharath9/hybrid-search" }
+hybrid-search = "0.3"
 ```
 
 ## Quick start
@@ -117,7 +117,7 @@ Text fields escape `\`, tab, newline and CR. An embedding is `-` or comma-separa
 - Tokenizer: no normalisation, folding, stemming or stop words. CJK uses unigrams, which favours recall over precision. Thai, Lao, Khmer and Myanmar text without spaces stays one token per run.
 - No embedding model is included; callers supply vectors.
 - No internal locking: share across threads with your own `RwLock` or similar.
-- Not published on crates.io; the API may change before 1.0 (see `CHANGELOG.md`).
+- The API may change before 1.0 (see `CHANGELOG.md`).
 
 ## Contributing
 
