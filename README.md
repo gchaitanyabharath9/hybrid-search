@@ -1,8 +1,8 @@
-# ruftyi-hybrid-rag
+# hybrid-search
 
 In-memory hybrid retrieval in pure Rust: per-tenant BM25 and cosine vector search fused with Reciprocal Rank Fusion.
 
-[![ci](https://github.com/gchaitanyabharath9/ruftyi-hybrid-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/gchaitanyabharath9/ruftyi-hybrid-rag/actions/workflows/ci.yml)
+[![ci](https://github.com/gchaitanyabharath9/hybrid-search/actions/workflows/ci.yml/badge.svg)](https://github.com/gchaitanyabharath9/hybrid-search/actions/workflows/ci.yml)
 
 Standard library only, `#![forbid(unsafe_code)]`, Rust 1.78 or newer.
 
@@ -12,15 +12,15 @@ The crate is not on crates.io yet. Depend on it from git:
 
 ```toml
 [dependencies]
-ruftyi-hybrid-rag = { git = "https://github.com/gchaitanyabharath9/ruftyi-hybrid-rag" }
+hybrid-search = { git = "https://github.com/gchaitanyabharath9/hybrid-search" }
 ```
 
 ## Quick start
 
 ```rust
-use ruftyi_hybrid_rag::{Document, HybridIndex};
+use hybrid_search::{Document, HybridIndex};
 
-fn main() -> Result<(), ruftyi_hybrid_rag::Error> {
+fn main() -> Result<(), hybrid_search::Error> {
     let mut index = HybridIndex::new();
     let docs = [
         ("acme", "doc-1", "Rust ownership and borrowing explained", [0.9, 0.1, 0.0]),
@@ -96,7 +96,7 @@ doc-1: 0.032522 = 1/(60 + 1) [bm25 1.5242] + 1/(60 + 2) [vector 0.9722]
 UTF-8 text, one record per line, each line `<FNV-1a 64-bit checksum, 16 hex digits>\t<record>`:
 
 ```text
-ruftyi-hybrid-rag snapshot\t1
+hybrid-search snapshot\t1
 config\t<k1>\t<b>\t<rrf_k>                          f64 bit patterns
 doc\t<tenant>\t<id>\t<title>\t<text>\t<embedding>    one per document
 end\t<number of doc records>

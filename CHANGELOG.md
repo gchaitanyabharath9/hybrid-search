@@ -9,6 +9,11 @@ break the API).
 
 ## [0.3.0] - 2026-12-10
 
+### Changed
+
+- Renamed from `ruftyi-hybrid-rag` to `hybrid-search` (repository, package). GitHub redirects the old repository URL.
+- The snapshot header line now reads `hybrid-search snapshot`; snapshots saved by earlier builds must be re-saved.
+
 ### Added
 
 - `HybridIndex::search_with` with `SearchOptions`: `SearchMode::Hybrid`,

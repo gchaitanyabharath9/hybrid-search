@@ -1,4 +1,4 @@
-use ruftyi_hybrid_rag::{tokenize, Document, HybridIndex};
+use hybrid_search::{tokenize, Document, HybridIndex};
 
 fn doc(id: &str, text: &str) -> Document {
     Document {

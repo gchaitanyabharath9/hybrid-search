@@ -1,6 +1,6 @@
 use std::io::{self, Read};
 
-use ruftyi_hybrid_rag::{
+use hybrid_search::{
     Config, Document, Error, HybridIndex, SearchMode, SearchOptions, SnapshotError,
 };
 
@@ -192,7 +192,7 @@ fn write_and_read_through_io_including_a_file() {
     assert_eq!(loaded.documents(), idx.documents());
 
     let path = std::env::temp_dir().join(format!(
-        "ruftyi-hybrid-rag-snapshot-test-{}.snap",
+        "hybrid-search-snapshot-test-{}.snap",
         std::process::id()
     ));
     idx.write_snapshot(std::fs::File::create(&path).unwrap())
@@ -284,15 +284,15 @@ fn header_and_record_errors() {
     let (_, reason) = corrupt_line(HybridIndex::from_snapshot("hello\n"));
     assert!(reason.contains("checksum"), "{reason}");
     let (_, reason) = corrupt_line(HybridIndex::from_snapshot(&line("something else\t1")));
-    assert!(reason.contains("not a ruftyi"), "{reason}");
+    assert!(reason.contains("not a hybrid-search"), "{reason}");
 
-    let v2 = line("ruftyi-hybrid-rag snapshot\t2") + &line(&cfg) + &end;
+    let v2 = line("hybrid-search snapshot\t2") + &line(&cfg) + &end;
     match HybridIndex::from_snapshot(&v2) {
         Err(SnapshotError::UnsupportedVersion { found }) => assert_eq!(found, "2"),
         other => panic!("{:?}", other.err()),
     }
 
-    let header = line("ruftyi-hybrid-rag snapshot\t1");
+    let header = line("hybrid-search snapshot\t1");
     let ok = header.clone() + &line(&cfg) + &end;
     assert!(HybridIndex::from_snapshot(&ok).unwrap().is_empty());
 

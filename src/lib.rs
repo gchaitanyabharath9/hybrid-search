@@ -14,7 +14,7 @@
 //! - Tokenization rules, including non-ASCII text: [`tokenize`].
 //!
 //! ```
-//! use ruftyi_hybrid_rag::{Document, HybridIndex};
+//! use hybrid_search::{Document, HybridIndex};
 //!
 //! let mut index = HybridIndex::new();
 //! index.insert(Document {
@@ -34,7 +34,7 @@
 //! let hits = index.search("acme", "borrowing", Some(&[0.85, 0.05, 0.2]), 5)?;
 //! assert_eq!(hits.len(), 1); // globex's document is never visible to acme
 //! assert_eq!(hits[0].id, "doc-1");
-//! # Ok::<(), ruftyi_hybrid_rag::Error>(())
+//! # Ok::<(), hybrid_search::Error>(())
 //! ```
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]

@@ -1,7 +1,7 @@
 //! Run with: cargo run --example basic
-use ruftyi_hybrid_rag::{Document, HybridIndex};
+use hybrid_search::{Document, HybridIndex};
 
-fn main() -> Result<(), ruftyi_hybrid_rag::Error> {
+fn main() -> Result<(), hybrid_search::Error> {
     let mut index = HybridIndex::new();
     let docs = [
         (

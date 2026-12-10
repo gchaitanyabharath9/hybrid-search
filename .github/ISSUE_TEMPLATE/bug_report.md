@@ -16,7 +16,7 @@ labels: bug
 
 **Environment**
 
-- ruftyi-hybrid-rag version or commit:
+- hybrid-search version or commit:
 - `rustc --version`:
 - OS:
 

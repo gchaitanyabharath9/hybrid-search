@@ -20,7 +20,7 @@
 ///   different tokens), no accent folding, no stemming and no stop-word list.
 ///
 /// ```
-/// use ruftyi_hybrid_rag::tokenize;
+/// use hybrid_search::tokenize;
 ///
 /// assert_eq!(tokenize("Hello, Wörld!"), ["hello", "wörld"]);
 /// assert_eq!(tokenize("我爱北京"), ["我", "爱", "北", "京"]);

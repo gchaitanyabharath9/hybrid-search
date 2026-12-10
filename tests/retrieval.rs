@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use ruftyi_hybrid_rag::{rrf_fuse, tokenize, Config, Document, Error, Hit, HybridIndex};
+use hybrid_search::{rrf_fuse, tokenize, Config, Document, Error, Hit, HybridIndex};
 
 fn doc(tenant: &str, id: &str, text: &str, emb: Option<Vec<f32>>) -> Document {
     Document {
