@@ -341,6 +341,18 @@ impl HybridIndex {
         self.tenants.get(tenant_id).and_then(|t| t.dim)
     }
 
+    /// Every stored document, ordered by tenant id and then document id
+    /// (byte order).
+    pub fn documents(&self) -> Vec<&Document> {
+        let mut docs: Vec<&Document> = self
+            .tenants
+            .values()
+            .flat_map(|t| t.docs.values().map(|s| &s.doc))
+            .collect();
+        docs.sort_by(|a, b| (&a.tenant_id, &a.id).cmp(&(&b.tenant_id, &b.id)));
+        docs
+    }
+
     /// Hybrid search within one tenant.
     ///
     /// Runs BM25 over `query_text` and, if `query_embedding` is given, cosine
