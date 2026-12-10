@@ -1,0 +1,58 @@
+# Gates run 2026-12-10T13:56Z on b291645, rustc 1.97.1 (8bab26f4f 2026-07-14)
+
+$ cargo fmt --check
+exit=0
+
+$ cargo clippy --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+exit=0
+
+$ cargo test
+   Compiling ruftyi-hybrid-rag v0.2.0 (<repo>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.05s
+     Running unittests src\lib.rs (C:/tmp/upgrade-target/ruftyi-hybrid-rag\debug\deps\ruftyi_hybrid_rag-9c303d23219ec37b.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\retrieval.rs (C:/tmp/upgrade-target/ruftyi-hybrid-rag\debug\deps\retrieval-d61e71f535674b27.exe)
+
+running 21 tests
+test tokenizer_lowercases_and_splits_on_non_alphanumerics ... ok
+test top_k_zero_and_truncation ... ok
+test bm25_known_answer_multi_term_with_tf_and_length ... ok
+test bm25_known_answer_single_term ... ok
+test bm25_respects_configured_k1_and_b ... ok
+test invalid_config_is_rejected ... ok
+test nan_inf_zero_and_empty_embeddings_are_rejected ... ok
+test remove_restores_statistics ... ok
+test rrf_known_scores_and_tie_break ... ok
+test tenant_isolation_in_both_retrievers ... ok
+test cosine_ordering_and_scale_invariance ... ok
+test dimension_mismatch_is_rejected_on_insert_and_query ... ok
+test documents_with_empty_text_count_but_never_match ... ok
+test empty_and_punctuation_only_queries ... ok
+test empty_ids_are_rejected ... ok
+test property_search_results_sorted_unique_and_bounded ... ok
+test tenant_statistics_do_not_leak_into_other_tenants ... ok
+test extreme_but_finite_embeddings_do_not_overflow ... ok
+test hybrid_fusion_reports_per_signal_ranks_and_is_order_independent ... ok
+test duplicate_id_replaces_and_updates_statistics ... ok
+test property_rrf_output_sorted_unique_and_complete ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests ruftyi_hybrid_rag
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo run --example basic
+doc-1  rrf=0.032522 bm25_rank=Some(1) bm25=Some(1.5242) vector_rank=Some(2) cosine=Some(0.9722)
+doc-2  rrf=0.032002 bm25_rank=Some(2) bm25=Some(0.459) vector_rank=Some(3) cosine=Some(0.2096)
+doc-3  rrf=0.016393 bm25_rank=None bm25=None vector_rank=Some(1) cosine=Some(0.9902)
+exit=0
