@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "hybrid-search"
+abstract: "In-memory hybrid retrieval in pure Rust: per-tenant BM25 and cosine vector search fused with Reciprocal Rank Fusion."
+version: "0.3.0"
+date-released: "2026-12-10"
+license: Apache-2.0
+repository-code: "https://github.com/gchaitanyabharath9/hybrid-search"
+keywords:
+  - ai-infrastructure
+  - bm25
+  - multi-tenant
+  - rag
+  - retrieval
+  - rrf
+  - rust
+  - search
+  - systems-programming
+  - vector-search
+authors:
+  - family-names: Gopu
+    given-names: Chaitanya Bharath
+    orcid: "https://orcid.org/0009-0004-2511-3850"
