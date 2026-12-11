@@ -7,6 +7,15 @@ break the API).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-19
+
+No change to the library or its behavior; you can skip this release if you are on 0.3.0.
+
+### Changed
+
+- README: install from crates.io (`hybrid-search = "0.3"`) and status badges. The README shipped with 0.3.0 still said the crate was not on crates.io and installed from git.
+- Added the `bench_10k_100k` example, which inserts 10,000 and then 100,000 documents and prints the timings (not part of the library API).
+
 ## [0.3.0] - 2026-12-10
 
 ### Changed
