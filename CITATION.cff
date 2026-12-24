@@ -4,7 +4,7 @@ type: software
 title: "hybrid-search"
 abstract: "In-memory hybrid retrieval in pure Rust: per-tenant BM25 and cosine vector search fused with Reciprocal Rank Fusion."
 version: "0.3.1"
-date-released: "2026-12-19"
+date-released: "2026-12-24"
 license: Apache-2.0
 repository-code: "https://github.com/gchaitanyabharath9/hybrid-search"
 keywords:
