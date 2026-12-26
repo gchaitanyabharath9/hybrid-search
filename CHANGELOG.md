@@ -10,6 +10,7 @@ break the API).
 ### Added
 
 - CI: CodeQL analysis of the Rust code on pull requests, pushes to main and weekly.
+- `threads` example: one index behind `Arc<RwLock<_>>`, searched from several threads while another adds documents.
 
 ## [0.3.1] - 2026-12-24
 
