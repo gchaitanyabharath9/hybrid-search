@@ -120,7 +120,7 @@ Text fields escape `\`, tab, newline and CR. An embedding is `-` or comma-separa
 - Two text fields only (title and body). Boosts use one shared `b`, not per-field length normalisation.
 - Tokenizer: no normalisation, folding, stemming or stop words. CJK uses unigrams, which favours recall over precision. Thai, Lao, Khmer and Myanmar text without spaces stays one token per run.
 - No embedding model is included; callers supply vectors.
-- No internal locking: share across threads with your own `RwLock` or similar.
+- No internal locking: share across threads with your own `RwLock` or similar, as in [`examples/threads.rs`](examples/threads.rs) (`cargo run --example threads`).
 - The API may change before 1.0 (see `CHANGELOG.md`).
 
 ## Contributing
