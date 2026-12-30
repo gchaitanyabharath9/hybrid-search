@@ -123,6 +123,10 @@ Text fields escape `\`, tab, newline and CR. An embedding is `-` or comma-separa
 - No internal locking: share across threads with your own `RwLock` or similar, as in [`examples/threads.rs`](examples/threads.rs) (`cargo run --example threads`).
 - The API may change before 1.0 (see `CHANGELOG.md`).
 
+## Security
+
+Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` must pass, and existing tests are never weakened. Report security issues as described in [SECURITY.md](SECURITY.md).
